@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>투자 분석 AI 평가 시스템</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #059669;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1e40af 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin: 0 auto 1rem;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .stock-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            color: white;
+        }
+
+        .score-excellent { background: linear-gradient(135deg, #059669, #10b981); }
+        .score-good { background: linear-gradient(135deg, #0891b2, #0ea5e9); }
+        .score-fair { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .score-poor { background: linear-gradient(135deg, #dc2626, #ef4444); }
+
+        .recommendation-badge {
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <i class="fas fa-chart-line me-2"></i>
+                투자 분석 AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">홈</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#dashboard">대시보드</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#analyze">종목 분석</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#scanner">시장 스캐너</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Home Section -->
+        <div id="home" class="section">
+            <div class="hero-section text-center py-5 mb-5">
+                <h1 class="display-4 fw-bold text-dark mb-3">
+                    <i class="fas fa-robot text-primary"></i>
+                    AI 기반 투자 분석 시스템
+                </h1>
+                <p class="lead text-muted mb-4">
+                    100점 만점의 정밀한 투자 점수로 최적의 투자 기회를 발견하세요
+                </p>
+                <div class="row g-4 mt-4">
+                    <div class="col-md-4">
+                        <div class="card h-100 text-center">
+                            <div class="card-body p-4">
+                                <div class="feature-icon bg-primary">
+                                    <i class="fas fa-brain"></i>
+                                </div>
+                                <h5>AI 분석</h5>
+                                <p class="text-muted">
+                                    머신러닝 기반으로 재무지표를 종합 분석하여 투자 점수를 산출합니다
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 text-center">
+                            <div class="card-body p-4">
+                                <div class="feature-icon bg-success">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <h5>실시간 데이터</h5>
+                                <p class="text-muted">
+                                    실시간 주식 데이터와 재무 정보를 기반으로 정확한 분석을 제공합니다
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 text-center">
+                            <div class="card-body p-4">
+                                <div class="feature-icon bg-warning">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <h5>리스크 관리</h5>
+                                <p class="text-muted">
+                                    투자 위험도를 체계적으로 평가하여 안전한 투자를 도와드립니다
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section d-none">
+            <h2 class="mb-4">
+                <i class="fas fa-tachometer-alt text-primary"></i>
+                투자 대시보드
+            </h2>
+            
+            <!-- Market Overview -->
+            <div class="row g-4 mb-4" id="market-overview">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chart-line text-primary fs-1 mb-2"></i>
+                            <h5>총 분석 종목</h5>
+                            <h3 id="total-stocks" class="text-primary">-</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-star text-warning fs-1 mb-2"></i>
+                            <h5>평균 점수</h5>
+                            <h3 id="avg-score" class="text-warning">-</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-thumbs-up text-success fs-1 mb-2"></i>
+                            <h5>매수 추천</h5>
+                            <h3 id="buy-count" class="text-success">-</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-exclamation-triangle text-danger fs-1 mb-2"></i>
+                            <h5>위험 종목</h5>
+                            <h3 id="risk-count" class="text-danger">-</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Stocks Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy text-warning"></i>
+                        상위 종목 랭킹
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>순위</th>
+                                    <th>종목</th>
+                                    <th>시장</th>
+                                    <th>점수</th>
+                                    <th>추천</th>
+                                    <th>PER</th>
+                                    <th>PBR</th>
+                                    <th>배당수익률</th>
+                                </tr>
+                            </thead>
+                            <tbody id="top-stocks-table">
+                                <tr>
+                                    <td colspan="8" class="text-center py-4">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">로딩중...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analyze Section -->
+        <div id="analyze" class="section d-none">
+            <h2 class="mb-4">
+                <i class="fas fa-search text-primary"></i>
+                종목 분석
+            </h2>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">종목 검색</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="input-group mb-3">
+                                <input type="text" id="stock-symbol" class="form-control" 
+                                       placeholder="종목 코드 입력 (예: AAPL, 005930)">
+                                <button class="btn btn-primary" onclick="analyzeStock()">
+                                    <i class="fas fa-search"></i> 분석
+                                </button>
+                            </div>
+                            <small class="text-muted">
+                                미국 주식은 영문 코드(AAPL, MSFT), 한국 주식은 숫자 코드(005930, 000660)를 입력하세요.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card" id="analysis-result" style="display: none;">
+                        <div class="card-header">
+                            <h5 class="mb-0">분석 결과</h5>
+                        </div>
+                        <div class="card-body" id="analysis-content">
+                            <!-- 분석 결과가 여기에 표시됩니다 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scanner Section -->
+        <div id="scanner" class="section d-none">
+            <h2 class="mb-4">
+                <i class="fas fa-radar text-primary"></i>
+                시장 스캐너
+            </h2>
+            
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">스캔 조건</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">최소 점수</label>
+                                <input type="range" class="form-range" id="min-score-range" 
+                                       min="0" max="100" value="60">
+                                <small id="min-score-value" class="text-muted">60점</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">시장 선택</label>
+                                <div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="market-sp500" checked>
+                                        <label class="form-check-label" for="market-sp500">S&P 500</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="market-nasdaq" checked>
+                                        <label class="form-check-label" for="market-nasdaq">NASDAQ</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="market-kospi" checked>
+                                        <label class="form-check-label" for="market-kospi">KOSPI</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary w-100" onclick="scanMarket()">
+                                <i class="fas fa-search"></i> 스캔 시작
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">스캔 결과</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="scan-results">
+                                <div class="text-center py-5 text-muted">
+                                    <i class="fas fa-search fa-3x mb-3"></i>
+                                    <p>스캔 조건을 설정하고 '스캔 시작' 버튼을 클릭하세요.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // API 기본 URL 설정 - Supabase Edge Functions
+        const API_BASE_URL = 'https://ihjyadhayzxfvpgriywz.supabase.co/functions/v1';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImloanlhZGhheXp4ZnZwZ3JpeXd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU4NDM0MTAsImV4cCI6MjA3MTQxOTQxMH0.mLGCNOXbR06EZUFb5m3abjataxd4HAFl582U0BB-4hs';
+
+        // 네비게이션 처리
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = this.getAttribute('href').replace('#', '');
+                showSection(target);
+                
+                // 활성 상태 업데이트
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 섹션 표시 함수
+        function showSection(sectionId) {
+            // 모든 섹션 숨기기
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('d-none');
+            });
+            
+            // 선택된 섹션 표시
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('d-none');
+                
+                // 대시보드 섹션일 경우 데이터 로드
+                if (sectionId === 'dashboard') {
+                    loadDashboardData();
+                }
+            }
+        }
+
+        // 대시보드 데이터 로드
+        async function loadDashboardData() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/dashboard?limit=50`, {
+                    headers: {
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    updateMarketOverview(data);
+                    updateTopStocksTable(data.data);
+                }
+            } catch (error) {
+                console.error('대시보드 데이터 로드 실패:', error);
+            }
+        }
+
+        // 시장 개요 업데이트
+        function updateMarketOverview(data) {
+            document.getElementById('total-stocks').textContent = data.total;
+            
+            const avgScore = data.data.reduce((sum, stock) => sum + stock.score, 0) / data.data.length;
+            document.getElementById('avg-score').textContent = avgScore.toFixed(1);
+            
+            const buyCount = data.data.filter(stock => 
+                ['BUY', 'STRONG_BUY'].includes(stock.recommendation)
+            ).length;
+            document.getElementById('buy-count').textContent = buyCount;
+            
+            const riskCount = data.data.filter(stock => 
+                ['AVOID', 'STRONG_AVOID'].includes(stock.recommendation)
+            ).length;
+            document.getElementById('risk-count').textContent = riskCount;
+        }
+
+        // 상위 종목 테이블 업데이트
+        function updateTopStocksTable(stocks) {
+            const tableBody = document.getElementById('top-stocks-table');
+            tableBody.innerHTML = '';
+            
+            stocks.slice(0, 20).forEach((stock, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><span class="badge bg-warning">${index + 1}</span></td>
+                    <td>
+                        <strong>${stock.symbol}</strong><br>
+                        <small class="text-muted">${stock.company_name}</small>
+                    </td>
+                    <td><span class="badge bg-secondary">${stock.market}</span></td>
+                    <td><span class="stock-score ${getScoreClass(stock.score)}">${stock.score}</span></td>
+                    <td><span class="recommendation-badge ${getRecommendationClass(stock.recommendation)}">${getRecommendationText(stock.recommendation)}</span></td>
+                    <td>${stock.per ? stock.per.toFixed(1) : '-'}</td>
+                    <td>${stock.pbr ? stock.pbr.toFixed(2) : '-'}</td>
+                    <td>${stock.dividend_yield ? stock.dividend_yield.toFixed(1) + '%' : '-'}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 종목 분석 함수
+        async function analyzeStock() {
+            const symbol = document.getElementById('stock-symbol').value.trim().toUpperCase();
+            if (!symbol) {
+                alert('종목 코드를 입력하세요.');
+                return;
+            }
+
+            const resultDiv = document.getElementById('analysis-result');
+            const contentDiv = document.getElementById('analysis-content');
+            
+            resultDiv.style.display = 'block';
+            contentDiv.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">분석중...</span>
+                    </div>
+                    <p class="mt-2">종목을 분석하고 있습니다...</p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/analyze-stock?symbol=${symbol}`, {
+                    headers: {
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    displayAnalysisResult(data.data);
+                } else {
+                    contentDiv.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            ${data.message || '분석에 실패했습니다.'}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                contentDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-times-circle"></i>
+                        네트워크 오류가 발생했습니다.
+                    </div>
+                `;
+            }
+        }
+
+        // 분석 결과 표시
+        function displayAnalysisResult(analysis) {
+            const contentDiv = document.getElementById('analysis-content');
+            contentDiv.innerHTML = `
+                <div class="text-center mb-3">
+                    <h4>${analysis.company_name} (${analysis.symbol})</h4>
+                    <span class="stock-score ${getScoreClass(analysis.total_score)}">${analysis.total_score}점</span>
+                </div>
+                
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="text-center">
+                            <small class="text-muted">추천 등급</small>
+                            <div class="recommendation-badge ${getRecommendationClass(analysis.recommendation)}">
+                                ${getRecommendationText(analysis.recommendation)}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center">
+                            <small class="text-muted">위험도</small>
+                            <div class="badge bg-secondary">${analysis.risk_level}</div>
+                        </div>
+                    </div>
+                </div>
+
+                ${analysis.strengths && analysis.strengths.length > 0 ? `
+                <div class="mt-3">
+                    <h6 class="text-success"><i class="fas fa-thumbs-up"></i> 강점</h6>
+                    <ul class="list-unstyled">
+                        ${analysis.strengths.map(s => `<li><i class="fas fa-check text-success"></i> ${s}</li>`).join('')}
+                    </ul>
+                </div>
+                ` : ''}
+
+                ${analysis.weaknesses && analysis.weaknesses.length > 0 ? `
+                <div class="mt-3">
+                    <h6 class="text-warning"><i class="fas fa-exclamation-triangle"></i> 약점</h6>
+                    <ul class="list-unstyled">
+                        ${analysis.weaknesses.map(w => `<li><i class="fas fa-minus text-warning"></i> ${w}</li>`).join('')}
+                    </ul>
+                </div>
+                ` : ''}
+            `;
+        }
+
+        // 시장 스캔 함수
+        async function scanMarket() {
+            const minScore = document.getElementById('min-score-range').value;
+            const markets = [];
+            
+            if (document.getElementById('market-sp500').checked) markets.push('SP500');
+            if (document.getElementById('market-nasdaq').checked) markets.push('NASDAQ100');
+            if (document.getElementById('market-kospi').checked) markets.push('KOSPI');
+
+            const resultsDiv = document.getElementById('scan-results');
+            resultsDiv.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">스캔중...</span>
+                    </div>
+                    <p class="mt-2">시장을 스캔하고 있습니다...</p>
+                </div>
+            `;
+
+            try {
+                const params = new URLSearchParams({
+                    min_score: minScore,
+                    market: markets.join(','),
+                    limit: 100
+                });
+
+                const response = await fetch(`${API_BASE_URL}/market-scanner?${params}`, {
+                    headers: {
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    displayScanResults(data);
+                }
+            } catch (error) {
+                console.error('스캔 실패:', error);
+            }
+        }
+
+        // 스캔 결과 표시
+        function displayScanResults(data) {
+            const resultsDiv = document.getElementById('scan-results');
+            
+            if (data.total_matches === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-search fa-2x mb-3"></i>
+                        <p>조건에 맞는 종목이 없습니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h3>${data.total_matches}</h3>
+                                <small>조건 부합 종목</small>
+                            </div>
+                        </div>
+                    </div>
+            `;
+
+            // 시장별 통계
+            Object.entries(data.market_summary).forEach(([market, count]) => {
+                html += `
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h4>${count}</h4>
+                                <small>${market}</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+
+            // 결과 테이블
+            html += `
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>종목</th>
+                                <th>시장</th>
+                                <th>점수</th>
+                                <th>추천</th>
+                                <th>PER</th>
+                                <th>PBR</th>
+                                <th>배당수익률</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            data.results.forEach(stock => {
+                html += `
+                    <tr>
+                        <td>
+                            <strong>${stock.symbol}</strong><br>
+                            <small class="text-muted">${stock.company_name}</small>
+                        </td>
+                        <td><span class="badge bg-secondary">${stock.market}</span></td>
+                        <td><span class="stock-score ${getScoreClass(stock.score)}">${stock.score}</span></td>
+                        <td><span class="recommendation-badge ${getRecommendationClass(stock.recommendation)}">${getRecommendationText(stock.recommendation)}</span></td>
+                        <td>${stock.per ? stock.per.toFixed(1) : '-'}</td>
+                        <td>${stock.pbr ? stock.pbr.toFixed(2) : '-'}</td>
+                        <td>${stock.dividend_yield ? stock.dividend_yield.toFixed(1) + '%' : '-'}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table></div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        // 헬퍼 함수들
+        function getScoreClass(score) {
+            if (score >= 80) return 'score-excellent';
+            if (score >= 60) return 'score-good';
+            if (score >= 40) return 'score-fair';
+            return 'score-poor';
+        }
+
+        function getRecommendationClass(rec) {
+            const classes = {
+                'STRONG_BUY': 'bg-success',
+                'BUY': 'bg-primary',
+                'HOLD': 'bg-warning',
+                'AVOID': 'bg-danger',
+                'STRONG_AVOID': 'bg-dark'
+            };
+            return classes[rec] || 'bg-secondary';
+        }
+
+        function getRecommendationText(rec) {
+            const texts = {
+                'STRONG_BUY': '강력매수',
+                'BUY': '매수',
+                'HOLD': '보유',
+                'AVOID': '회피',
+                'STRONG_AVOID': '강력회피'
+            };
+            return texts[rec] || rec;
+        }
+
+        // 범위 슬라이더 업데이트
+        document.getElementById('min-score-range').addEventListener('input', function() {
+            document.getElementById('min-score-value').textContent = this.value + '점';
+        });
+
+        // Enter 키로 종목 분석
+        document.getElementById('stock-symbol').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                analyzeStock();
+            }
+        });
+    </script>
+</body>
+</html>
